@@ -25,15 +25,15 @@ COLUMNS = [
  
 
 
-for attempt in range(3):
+for attempt in range(5):
     try:
-        reponse = requests.get(URL, timeout=30)
+        reponse = requests.get(URL, timeout=(10, 30))
         reponse.raise_for_status()
         break
     except requests.RequestException:
-        if attempt == 2:
+        if attempt == 4:
             raise
-        time.sleep(10)
+        time.sleep(10 * (attempt + 1)) 
  
 content = reponse.json() 
  
