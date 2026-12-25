@@ -30,8 +30,18 @@ jobs:
     runs-on: ubuntu-latest
     # Les étapes, dans l'ordre
     steps:
-      # 1. Copier le dépôt sur l'ordinateur de GitHub
+      # 0. Noter la date du jour (UTC), par exemple 2026-12-25
+      - run: echo "TODAY=$(date -u +%F)" >> "$GITHUB_ENV"
+      # 1. Copier sur l'ordinateur de GitHub seulement ce qui sert (pas tout l'historique des CSV)
       - uses: actions/checkout@v7
+        # Réglages de la copie
+        with:
+          # Fichiers à copier : le script et le fichier CSV du jour
+          sparse-checkout: |
+            collect.py
+            data/${{ env.TODAY }}.csv
+          # Les lignes ci-dessus sont des chemins de fichiers exacts, pas des dossiers
+          sparse-checkout-cone-mode: false
       # 2. Installer Python
       - uses: actions/setup-python@v7
         # Réglages de l'installation
@@ -48,8 +58,8 @@ jobs:
           git config user.name "github-actions[bot]"
           # Adresse mail de l'auteur du commit
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Préparer les fichiers du dossier data
-          git add data/
+          # Préparer les fichiers CSV présents (celui du jour) ; --sparse autorise un nouveau fichier à minuit
+          git add --sparse -- data/*.csv
           # Créer le commit avec ce message
           git commit -m "Add Velo'v snapshot"
           # Envoyer sur GitHub : jusqu'à 3 essais, 10 secondes de pause entre chaque, échec si les 3 ratent
