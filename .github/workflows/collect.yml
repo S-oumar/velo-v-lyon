@@ -1,29 +1,56 @@
+# Nom du robot, affiché dans l'onglet Actions de GitHub
 name: Collect Velo'v data
- 
+
+# Quand le robot se lance
 on:
+  # Lancement automatique par GitHub (secours)
   schedule:
+    # À la minute 17 de chaque heure
     - cron: "17 * * * *"
+  # Lancement à la demande : c'est ce qu'utilise cron-job.org toutes les 5 minutes
   workflow_dispatch:
- 
+
+# Droits du robot
 permissions:
+  # Il a le droit d'écrire dans le dépôt (pour pousser les fichiers CSV)
   contents: write
 
+# File d'attente : un seul lancement à la fois
 concurrency:
+  # Tous les lancements sont dans le même groupe "collect"
   group: collect
-  cancel-in-progress: false 
+  # Un nouveau lancement attend que le précédent finisse, sans l'annuler
+  cancel-in-progress: false
+
+# Le travail à faire
 jobs:
+  # Nom du travail
   collect:
+    # Il tourne sur un ordinateur Linux prêté par GitHub
     runs-on: ubuntu-latest
+    # Les étapes, dans l'ordre
     steps:
+      # 1. Copier le dépôt sur l'ordinateur de GitHub
       - uses: actions/checkout@v7
+      # 2. Installer Python
       - uses: actions/setup-python@v7
+        # Réglages de l'installation
         with:
+          # Version de Python à installer
           python-version: "3.12"
+      # 3. Installer la bibliothèque requests
       - run: pip install requests
+      # 4. Lancer le script qui télécharge et écrit le CSV
       - run: python collect.py
+      # 5. Enregistrer le CSV dans le dépôt
       - run: |
+          # Nom de l'auteur du commit (le robot de GitHub)
           git config user.name "github-actions[bot]"
+          # Adresse mail de l'auteur du commit
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Préparer les fichiers du dossier data
           git add data/
+          # Créer le commit avec ce message
           git commit -m "Add Velo'v snapshot"
-          for i in 1 2 3; do git push && exit 0; sleep 10; git pull --rebase; done; exit 1
+          # Envoyer sur GitHub : jusqu'à 3 essais, 10 secondes de pause entre chaque, échec si les 3 ratent
+          for i in 1 2 3; do git push && exit 0; sleep 10; done; exit 1
