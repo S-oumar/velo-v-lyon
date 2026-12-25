@@ -53,4 +53,5 @@ jobs:
           # Créer le commit avec ce message
           git commit -m "Add Velo'v snapshot"
           # Envoyer sur GitHub : jusqu'à 3 essais, 10 secondes de pause entre chaque, échec si les 3 ratent
-          for i in 1 2 3; do git push && exit 0; sleep 10; done; exit 1
+          # Avant chaque nouvel essai, récupérer ce qu'un autre lancement a poussé entre-temps (git pull --rebase)
+          for i in 1 2 3; do git push && exit 0; sleep 10; git pull --rebase; done; exit 1
