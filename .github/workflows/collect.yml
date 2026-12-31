@@ -36,6 +36,8 @@ jobs:
       - uses: actions/checkout@v7
         # Réglages de la copie
         with:
+          # Copier le dernier état de main au moment du lancement (pas celui du déclenchement, qui peut être dépassé si le lancement a attendu dans la file)
+          ref: main
           # Fichiers à copier : le script et le fichier CSV du jour
           sparse-checkout: |
             collect.py
